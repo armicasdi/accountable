@@ -9,3 +9,5 @@ Follow the [course's Codex guide](../course/coding_agents/codex.md) for CLI sign
 ## Accountable MVP
 
 The app is still at the intent stage. The development, test, and seed commands will become available when the MVP is built.
+
+The [MVP intent](intent.md) now records the first-session workflow, local profile and record relationships, deletion behavior, dashboard calculations, one-command setup, and manual acceptance in Chrome on Mac, Linux and Windows.
