@@ -2,7 +2,7 @@
 
 ## Files that change
 
-These are planned implementation paths. Use the [intent](intent.md), [specification](spec.md), [tech stack](TECH_STACK.md), and [Follow-up desk](mockups/follow-up-desk.html) as references.
+These are the original planned implementation paths. See the [MVP intent](intent.md), [current product specification](../../spec.md), [tech stack](../../TECH_STACK.md), and [Follow-up desk](../../mockups/follow-up-desk.html).
 
 | Path | Planned work |
 | --- | --- |
@@ -91,5 +91,5 @@ Run all automated checks through `npm test`. The browser suite starts and stops 
 **Manual acceptance · Chrome on macOS, Linux, and Windows**
 
 - On each clean OS, run the documented one-command setup and verify sample data across all five sections. Disconnect from the internet, start the app again, and verify the main workflow, charts, and local font loading. Run the reset command on disposable data and check the restored sample state.
-- Exercise the actions in the [specification's acceptance checklist](spec.md#acceptance-and-verification), check the Chrome console for errors, and visually review every screen. Compare the dashboard and pipeline against the [selected screenshot](mockups/follow-up-desk.png).
+- Exercise the workflows described in the [product specification](../../spec.md), check the Chrome console for errors, and visually review every screen. Compare the dashboard and pipeline against the [selected screenshot](../../mockups/follow-up-desk.png).
 - Observe a non-technical user's first session in Chrome. Success means they review pending follow-ups, log a call, and move a deal forward on the pipeline.

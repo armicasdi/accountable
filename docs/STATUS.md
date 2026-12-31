@@ -8,7 +8,9 @@ Follow the [course's Codex guide](../course/coding_agents/codex.md) for CLI sign
 
 ## Accountable MVP
 
-The MVP implementation includes the five CRM sections, local profile, SQLite persistence, sample data, and the automated test suites. The dashboard and pipeline follow the [Follow-up desk mockup](mockups/follow-up-desk.html). See the [intent](intent.md), [specification](spec.md), and [implementation plan](plan.md).
+The MVP implementation includes the five CRM sections, local profile, SQLite persistence, sample data, and the automated test suites. The dashboard and pipeline follow the [Follow-up desk mockup](mockups/follow-up-desk.html).
+
+The [product specification](spec.md) describes the current app. The original [MVP intent](changes/mvp/intent.md) and [implementation plan](changes/mvp/plan.md) are in the MVP change folder. Future changes use a folder named for their branch, and reviews flag behavior missing from the product spec.
 
 ### Setup and daily use
 
