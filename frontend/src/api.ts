@@ -5,9 +5,11 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, method = "GET", data?: unknown, signal?: AbortSignal): Promise<T> {
+  const headers = new Headers();
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-Accountable-Request", "1");
+  if (data !== undefined) headers.set("Content-Type", "application/json");
   const response = await fetch("/api/" + path, {
-    method, signal,
-    headers: data === undefined ? undefined : { "Content-Type": "application/json" },
+    method, signal, headers,
     body: data === undefined ? undefined : JSON.stringify(data),
   });
   if (!response.ok) {

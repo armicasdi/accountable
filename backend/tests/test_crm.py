@@ -9,10 +9,14 @@ from backend.main import create_app
 from backend.seed import reset
 
 
+def local_client(path):
+    return TestClient(create_app(path), base_url="http://127.0.0.1", headers={"X-Accountable-Request": "1"})
+
+
 @pytest.fixture
 def crm(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "local_now", lambda: datetime(2026, 6, 26, 12))
-    with TestClient(create_app(tmp_path / "crm.sqlite3")) as client:
+    with local_client(tmp_path / "crm.sqlite3") as client:
         yield client
 
 
@@ -39,7 +43,7 @@ def remove(client, path, token=None):
     return client.request("DELETE", f"/api/{path}", json={"token": token})
 
 
-def deal_body(organization_id, **overrides):
+def deal_body(organization_id, /, **overrides):
     return {
         "name": "Field trial", "organization_id": organization_id,
         "stage": "New", "value_cents": 10005, "expected_close": "2026-06-25",
@@ -67,7 +71,9 @@ def test_record_constraints_and_profile(crm):
         assert crm.post("/api/deals", json=deal_body(first["id"], **fields)).status_code == 422
     assert crm.post("/api/deals", json=deal_body(second["id"], main_contact_id=person["id"])).status_code == 422
     deal = create(crm, "deals", **deal_body(first["id"], main_contact_id=person["id"]))
-    assert crm.put(f"/api/deals/{deal['id']}", json=deal_body(second["id"], main_contact_id=person["id"])).status_code == 422
+    assert crm.put(f"/api/deals/{deal['id']}", json=deal_body(
+        second["id"], main_contact_id=person["id"], revision=deal["revision"],
+    )).status_code == 422
     assert crm.put(f"/api/contacts/{person['id']}", json={"name": "Alex", "status": "Lead", "organization_id": second["id"]}).status_code == 422
 
 
@@ -129,7 +135,7 @@ def test_stage_probabilities_close_dates_and_order(crm):
     assert read(crm, f"deals/{second['id']}/timeline") == []
     assert crm.post(f"/api/{first_path}/move", json={"stage": "Won", "before_id": second["id"]}).status_code == 422
     assert read(crm, first_path)["stage"] == "New"
-    won = edit(crm, first_path, **deal_body(org["id"], stage="Won", probability=38))
+    won = edit(crm, first_path, **deal_body(org["id"], stage="Won", probability=38, revision=first["revision"]))
     assert (won["probability"], won["actual_close"]) == (100, "2026-06-26")
     assert len(read(crm, first_path + "/timeline")) == 1
     move(crm, first["id"], "Proposal")
@@ -139,6 +145,36 @@ def test_stage_probabilities_close_dates_and_order(crm):
     closed = create(crm, "deals", **deal_body(org["id"], stage="Lost"))
     assert closed["actual_close"] == "2026-06-26"
     assert read(crm, f"deals/{closed['id']}/timeline") == []
+
+
+def test_stale_deal_edit_preserves_stage_and_history(crm):
+    org = create(crm, "organizations", name="Aster")
+    original = create(crm, "deals", **deal_body(org["id"], probability=38))
+    path = f"deals/{original['id']}"
+    move(crm, original["id"], "Won")
+    current = read(crm, path)
+    assert current["revision"] != original["revision"]
+
+    stale = deal_body(org["id"], name="Stale rename", revision=original["revision"])
+    assert crm.put(f"/api/{path}", json=stale).status_code == 409
+    assert read(crm, path) == current
+    assert [item["description"] for item in read(crm, path + "/timeline")] == ["Moved from New to Won"]
+
+    renamed = edit(crm, path, **deal_body(org["id"], name="Fresh rename", stage="Won", revision=current["revision"]))
+    assert (renamed["stage"], renamed["probability"], renamed["actual_close"]) == ("Won", 100, "2026-06-26")
+
+
+def test_only_local_app_can_complete_a_followup(crm):
+    activity = read(crm, "dashboard")["followups"][0]
+    path = f"activities/{activity['id']}"
+    del crm.headers["X-Accountable-Request"]
+    assert crm.post(f"/api/{path}/complete").status_code == 403
+    crm.headers["X-Accountable-Request"] = "1"
+    assert crm.post(f"/api/{path}/complete", headers={"Origin": "http://127.0.0.1:9999"}).status_code == 403
+    assert crm.get("/api/workspace", headers={"Host": "external.example"}).status_code == 400
+    assert read(crm, path)["done"] == 0
+    assert crm.post(f"/api/{path}/complete", headers={"Origin": "http://127.0.0.1"}).status_code == 200
+    assert read(crm, path)["done"] == 1
 
 
 def test_activity_timeline_dashboard_and_followup(crm):
@@ -185,20 +221,20 @@ def test_dashboard_rollover_rounding_and_reopen(crm, monkeypatch):
 def test_seed_restart_and_targeted_reset(tmp_path):
     path = tmp_path / "existing.sqlite3"
     other = tmp_path / "other.sqlite3"
-    with TestClient(create_app(path)) as client:
+    with local_client(path) as client:
         seeded = read(client, "workspace")
         assert {deal["stage"] for deal in seeded["deals"]} == set(db.STAGES)
         assert {contact["status"] for contact in seeded["contacts"]} == set(db.STATUSES)
         assert any(deal["late"] for deal in seeded["deals"])
         edit(client, "profile", name="Saved profile")
-    with TestClient(create_app(other)) as client:
+    with local_client(other) as client:
         edit(client, "profile", name="Other database")
-    with TestClient(create_app(path)) as client:
+    with local_client(path) as client:
         assert read(client, "profile")["name"] == "Saved profile"
     engine = db.make_engine(path)
     reset(engine)
     engine.dispose()
-    with TestClient(create_app(path)) as client:
+    with local_client(path) as client:
         assert read(client, "profile")["name"] == "Morgan Lee"
-    with TestClient(create_app(other)) as client:
+    with local_client(other) as client:
         assert read(client, "profile")["name"] == "Other database"

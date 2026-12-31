@@ -23,9 +23,9 @@ With Node.js 24 on your PATH, `npm run dev` also starts the installed app offlin
 
 ### Verification
 
-Python source compilation, Node launcher syntax, and standalone checks for pipeline moves and USD formatting passed. Dependencies and both lockfiles are now present, and the app was started from the user's terminal. TypeScript checking passed, and all seven Vitest tests passed with `node node_modules/vitest/vitest.mjs run --root frontend --configLoader runner`.
+TypeScript checking and `npm test` passed on Windows. The full run passed nine pytest tests, seven Vitest tests, and eight Playwright tests in Chrome. The automated test database is separate from the user's CRM data.
 
-`npm test` attempts pytest, Vitest, and Playwright in sequence and exits nonzero if any suite fails. The sandboxed run could not start the Python interpreter used by pytest and the Playwright test server. Its default Vitest config loader also hit a filesystem access error.
+The review fixes validate browser write origins, reject stale deal edits, and allow retrying a failed refresh after a successful save. The regression tests cover those cases and verify that the deal constraints test reaches the API.
 
 Playwright compared the live dashboard and pipeline with Follow-up desk at 1536 × 900. The dashboard charts now align with the reference, and the activity feed scrolls within its panel. Deal lists scroll within the pipeline lanes so their add actions stay visible. A Playwright drag check verified targeting an earlier position in a scrolled lane with the save intercepted. The [dashboard](screenshots/dashboard.png) and [pipeline](screenshots/pipeline.png) captures had no browser console errors.
 

@@ -4,7 +4,15 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+
+const test = base.extend({
+  request: async ({ playwright, baseURL }, use) => {
+    const request = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { "X-Accountable-Request": "1" } });
+    try { await use(request); }
+    finally { await request.dispose(); }
+  },
+});
 
 type Created = { id: number; name: string };
 const python = resolve(".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
@@ -36,6 +44,7 @@ async function move(page: Page, name: string, stage: string, before?: string) {
 
 async function drag(page: Page, name: string, target: Locator) {
   const source = page.getByRole("button", { name: `Drag ${name}`, exact: true });
+  await expect(source).toBeEnabled();
   await source.scrollIntoViewIfNeeded();
   const from = await source.boundingBox();
   if (!from) throw new Error("Missing drag source.");
@@ -101,6 +110,7 @@ test("record forms, search, sorting, relationships and local profile", async ({ 
   await dialog.getByLabel("Name", { exact: true }).fill("Acorn Services");
   await dialog.getByLabel("Industry").fill("Services");
   await dialog.getByRole("button", { name: "Add organization" }).click();
+  await expect(dialog).toBeHidden();
   await page.getByRole("searchbox").fill("Acorn");
   await expect(page.getByRole("link", { name: "Acorn Services" })).toBeVisible();
   await page.getByRole("button", { name: "Name", exact: true }).click();
@@ -113,16 +123,18 @@ test("record forms, search, sorting, relationships and local profile", async ({ 
   await nav(page, "Contacts");
   await page.getByRole("button", { name: "Add contact" }).click();
   await dialog.getByLabel("Name", { exact: true }).fill("Dana Acorn");
-  await dialog.getByLabel("Organization", { exact: true }).selectOption({ label: "Acorn Services" });
+  await dialog.getByRole("combobox", { name: "Organization", exact: true }).selectOption({ label: "Acorn Services" });
   await dialog.getByLabel("Email").fill("dana@acorn.test");
   await dialog.getByRole("button", { name: "Add contact" }).click();
+  await expect(dialog).toBeHidden();
   await page.getByRole("searchbox").fill("dana@acorn.test");
   await page.getByLabel("Contact status").selectOption("Customer");
   await expect(page.getByText("No contacts match this view.")).toBeVisible();
   await page.getByLabel("Contact status").selectOption("Lead");
   await page.getByRole("button", { name: "Edit Dana Acorn" }).click();
-  await dialog.getByLabel("Status", { exact: true }).selectOption("Qualified");
+  await dialog.getByRole("combobox", { name: "Status", exact: true }).selectOption("Qualified");
   await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(dialog).toBeHidden();
   await page.getByLabel("Contact status").selectOption("Qualified");
   await page.getByRole("link", { name: "Dana Acorn" }).click();
   await expect(page.getByRole("link", { name: "Acorn Services" })).toBeVisible();
@@ -130,17 +142,20 @@ test("record forms, search, sorting, relationships and local profile", async ({ 
   await nav(page, "Deals");
   await page.getByRole("button", { name: "Add deal" }).click();
   await dialog.getByLabel("Name", { exact: true }).fill("Acorn proposal");
-  await expect(dialog.getByLabel("Organization", { exact: true })).toHaveJSProperty("required", true);
-  await dialog.getByLabel("Organization", { exact: true }).selectOption({ label: "Acorn Services" });
+  const organization = dialog.getByRole("combobox", { name: "Organization", exact: true });
+  await expect(organization).toHaveJSProperty("required", true);
+  await organization.selectOption({ label: "Acorn Services" });
   await expect(dialog.getByLabel("Main contact").locator("option")).toHaveCount(2);
   await dialog.getByLabel("Main contact").selectOption({ label: "Dana Acorn" });
   await dialog.getByLabel("Value in US dollars").fill("1234.56");
   await dialog.getByLabel("Expected close date").fill("2035-09-10");
   await dialog.getByRole("button", { name: "Add deal" }).click();
+  await expect(dialog).toBeHidden();
   await page.getByRole("searchbox").fill("Acorn proposal");
   await page.getByRole("button", { name: "Edit Acorn proposal" }).click();
   await dialog.getByLabel("Value in US dollars").fill("2400");
   await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(dialog).toBeHidden();
   await page.getByRole("link", { name: "Acorn proposal" }).click();
   await expect(page.getByText("US$2,400")).toBeVisible();
   await expect(page.getByRole("link", { name: "Dana Acorn" })).toBeVisible();
@@ -148,9 +163,30 @@ test("record forms, search, sorting, relationships and local profile", async ({ 
   await page.getByRole("button", { name: /Local profile/ }).click();
   await dialog.getByLabel("Display name").fill("Morgan Acorn");
   await dialog.getByRole("button", { name: "Save profile" }).click();
+  await expect(dialog).toBeHidden();
   await page.reload();
   await expect(page.getByRole("button", { name: /Morgan Acorn/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Acorn proposal" })).toBeVisible();
+});
+
+test("retrying a failed refresh does not submit a saved record again", async ({ page }) => {
+  await page.goto("/organizations");
+  await page.getByRole("button", { name: "Add organization" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name", { exact: true }).fill("Save and refresh proof");
+  let posts = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/organizations") posts++;
+  });
+  await page.route("**/api/workspace", (route) => route.fulfill({
+    contentType: "application/json", body: "{",
+  }), { times: 1 });
+  await dialog.getByRole("button", { name: "Add organization" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("alert")).toContainText("Changes were saved");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("link", { name: "Save and refresh proof", exact: true })).toHaveCount(1);
+  expect(posts).toBe(1);
 });
 
 test("deletion previews, cancellation and three cascade types", async ({ page, request }) => {
@@ -289,7 +325,13 @@ test("restart and seed reset use an isolated database", async ({ request }) => {
   async function stop() {
     if (!server || server.exitCode !== null || server.signalCode !== null) return;
     const ended = once(server, "exit");
-    server.kill();
+    if (process.platform === "win32" && server.pid) {
+      // The Windows venv launcher starts a separate Python process that holds the database open.
+      const terminate = spawn("taskkill.exe", ["/PID", String(server.pid), "/T", "/F"], { stdio: "ignore" });
+      if ((await once(terminate, "exit"))[0] !== 0) server.kill();
+    } else {
+      server.kill();
+    }
     await ended;
   }
   async function start() {

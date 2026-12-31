@@ -28,11 +28,14 @@ function Accountable() {
   const [profile, setProfile] = useState(false);
   const { pathname } = useLocation();
 
-  async function refresh() { setWorkspace(await api<Workspace>("workspace")); }
-  async function load() {
+  async function load(afterSave = false) {
     setError("");
-    try { await refresh(); } catch (failure) { setError(message(failure)); }
+    try { setWorkspace(await api<Workspace>("workspace")); }
+    catch (failure) {
+      setError(afterSave ? "Changes were saved, but this view could not refresh. Try loading it again." : message(failure));
+    }
   }
+  const refresh = () => load(true);
   useEffect(() => {
     void load();
     window.scrollTo(0, 0);
@@ -52,7 +55,7 @@ function Accountable() {
       </button>}
     </aside>
     <main>
-      {error && <ErrorBanner text={error} retry={load} />}
+      {error && <ErrorBanner text={error} retry={() => { void load(); }} />}
       {!workspace && !error && <p role="status">Loading Accountable…</p>}
       {workspace && <Routes>
         <Route index element={<Dashboard workspace={workspace} />} />

@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager, contextmanager
 from threading import RLock
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 
 from . import db, records, sales, schemas
@@ -25,6 +27,19 @@ def create_app(path=None):
             yield connection
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def protect_writes(request: Request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            origin = request.headers.get("origin")
+            local_origin = f"{request.url.scheme}://{request.url.netloc}"
+            if request.headers.get("x-accountable-request") != "1" or (
+                origin is not None and origin != local_origin
+            ):
+                return JSONResponse({"detail": "Write requests must come from the local application."}, status_code=403)
+        return await call_next(request)
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.get("/api/health")
     def health():
@@ -88,9 +103,11 @@ def create_app(path=None):
         with write() as connection:
             previous = records.get(connection, table, record_id) if record_id is not None else None
             values = body.model_dump()
+            if kind == "deals" and previous and values.pop("revision") != sales.deal_revision(previous):
+                raise HTTPException(409, "This deal changed since you opened it. Reload the page before editing it again.")
             records.validate_record(connection, kind, values, previous)
             if kind == "deals":
-                return sales.save_deal(connection, values, previous)
+                return sales.deal_view(sales.save_deal(connection, values, previous), db.local_today())
             if previous:
                 return records.update(connection, table, record_id, values)
             return records.insert(connection, table, values)
@@ -116,7 +133,7 @@ def create_app(path=None):
         return save("deals", body)
 
     @app.put("/api/deals/{record_id}")
-    def edit_deal(record_id: int, body: schemas.Deal):
+    def edit_deal(record_id: int, body: schemas.DealEdit):
         return save("deals", body, record_id)
 
     @app.post("/api/deals/{record_id}/move")
@@ -145,7 +162,8 @@ def create_app(path=None):
     @app.get("/api/{kind}/{record_id}")
     def read(kind: str, record_id: int):
         with engine.connect() as connection:
-            return records.get(connection, records.target_table(kind), record_id)
+            record = records.get(connection, records.target_table(kind), record_id)
+            return sales.deal_view(record, db.local_today()) if kind == "deals" else record
 
     return app
 

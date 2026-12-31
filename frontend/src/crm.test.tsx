@@ -9,7 +9,7 @@ import { DeleteForm, RecordForm } from "./record-forms";
 import { RecordList } from "./records";
 
 const today = "2026-06-26";
-const first: Deal = { id: 1, name: "Pilot", organization_id: 1, main_contact_id: 1, stage: "New", position: 0,
+const first: Deal = { id: 1, name: "Pilot", organization_id: 1, main_contact_id: 1, stage: "New", position: 0, revision: "a".repeat(64),
   value_cents: 500, probability: 12, expected_close: "2026-06-25", actual_close: null, late: true };
 const second: Deal = { ...first, id: 2, name: "Expansion", position: 1, value_cents: 12505, expected_close: "2026-11-02", late: false };
 const workspace: Workspace = {

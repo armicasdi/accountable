@@ -16,6 +16,7 @@ export function RecordForm({ kind, record, stage, workspace, onClose, refresh }:
   const [mainContact, setMainContact] = useState(deal?.main_contact_id ?? 0);
   const [dealStage, setDealStage] = useState(deal?.stage ?? stage ?? "New");
   const [probability, setProbability] = useState(String(deal?.probability ?? probabilities[dealStage]));
+  const [dealRevision] = useState(kind === "deals" ? deal?.revision : undefined);
   const title = `${record ? "Edit" : "Add"} ${singular[kind]}`;
   async function save(form: FormData) {
     const name = text(form, "name");
@@ -28,6 +29,7 @@ export function RecordForm({ kind, record, stage, workspace, onClose, refresh }:
       name, organization_id: organizationId, main_contact_id: mainContact || null, stage: dealStage,
       expected_close: text(form, "expected_close"), value_cents: Math.round(Number(text(form, "value")) * 100),
       probability: probability === "" ? null : Number(probability),
+      revision: dealRevision,
     };
     await api(kind + (record ? `/${record.id}` : ""), record ? "PUT" : "POST", data);
     await refresh();

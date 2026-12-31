@@ -1,3 +1,6 @@
+from hashlib import sha256
+import json
+
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
@@ -13,12 +16,20 @@ def summarize(deals):
     }
 
 
+def deal_revision(deal):
+    # A reorder alone does not change anything the deal editor can overwrite.
+    editable_snapshot = {key: value for key, value in deal.items() if key != "position"}
+    return sha256(json.dumps(editable_snapshot, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def deal_view(deal, today):
+    return dict(deal, revision=deal_revision(deal),
+                late=deal["stage"] in db.OPEN_STAGES and deal["expected_close"] < today)
+
+
 def deal_rows(connection):
     today = db.local_today()
-    return [
-        dict(row, late=row["stage"] in db.OPEN_STAGES and row["expected_close"] < today)
-        for row in rows(connection, select(db.deals).order_by(db.deals.c.position, db.deals.c.id))
-    ]
+    return [deal_view(row, today) for row in rows(connection, select(db.deals).order_by(db.deals.c.position, db.deals.c.id))]
 
 
 def board(connection):

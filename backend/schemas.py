@@ -43,6 +43,10 @@ class Deal(Input):
     expected_close: date
 
 
+class DealEdit(Deal):
+    revision: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
 class Activity(Input):
     contact_id: Id | None = None
     deal_id: Id | None = None

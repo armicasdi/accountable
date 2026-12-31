@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Plus, Search } from "lucide-react";
@@ -20,7 +20,10 @@ export function RecordList({ kind, workspace, refresh }: Props) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "name", desc: false }]);
   const [editing, setEditing] = useState<RecordData | "new">();
   const [deleting, setDeleting] = useState<RecordData>();
-  const data = workspace[kind].filter((row) => kind !== "contacts" || !status || (row as Contact).status === status);
+  const records = workspace[kind];
+  const data = useMemo(() => kind === "contacts" && status
+    ? records.filter((row) => (row as Contact).status === status)
+    : records, [kind, records, status]);
   const organizationName = (id: number) => workspace.organizations.find((item) => item.id === id)?.name ?? "";
   const columns: ColumnDef<RecordData>[] = [{
     accessorKey: "name", header: "Name", sortDescFirst: false,

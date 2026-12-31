@@ -6,6 +6,11 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:" + (process.env.ACCOUNTABLE_API_PORT ?? "8000") },
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:" + (process.env.ACCOUNTABLE_API_PORT ?? "8000"),
+        changeOrigin: false,
+      },
+    },
   },
 });
