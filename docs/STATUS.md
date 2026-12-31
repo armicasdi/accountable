@@ -12,6 +12,8 @@ The MVP implementation includes the five CRM sections, local profile, SQLite per
 
 The [product specification](spec.md) describes the current app. The original [MVP intent](changes/mvp/intent.md) and [implementation plan](changes/mvp/plan.md) are in the MVP change folder. Future changes use a folder named for their branch, and reviews flag behavior missing from the product spec.
 
+The agent guide and review policy reference `docs/STANDARDS.md` for project standards.
+
 ### Setup and daily use
 
 Run the setup command from the repo root with internet access. It installs any missing runtimes, installs project dependencies, and starts Accountable. Open [Accountable in Chrome](http://127.0.0.1:5173).

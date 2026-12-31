@@ -6,6 +6,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - Read `docs/spec.md` first. It describes the product as it exists today. Update it when product behavior changes.
 - Keep each change's `intent.md` and `plan.md` in `docs/changes/<branch name>/`. Read only the folder for the current change.
+- Follow the [project standards](docs/STANDARDS.md).
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 
