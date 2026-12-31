@@ -44,6 +44,8 @@ coverage.xml
 coverage/
 
 # Local databases
+.accountable-tools/
+.accountable-data/
 *.db
 *.sqlite
 *.sqlite3

@@ -16,3 +16,9 @@ glob_scan_max_depth = 3
 command = "npx"
 args = ["--yes", "@playwright/mcp@0.0.88"]
 startup_timeout_sec = 60
+
+[mcp_servers.playwright.tools.browser_navigate]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_run_code_unsafe]
+approval_mode = "approve"
