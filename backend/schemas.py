@@ -3,8 +3,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
-Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10000)]
+Name = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)
+]
+Description = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10000)
+]
 Id = Annotated[int, Field(gt=0)]
 Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 

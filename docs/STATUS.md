@@ -12,7 +12,7 @@ The MVP implementation includes the five CRM sections, local profile, SQLite per
 
 The [product specification](spec.md) describes the current app. The original [MVP intent](changes/mvp/intent.md) and [implementation plan](changes/mvp/plan.md) are in the MVP change folder. Future changes use a folder named for their branch, and reviews flag behavior missing from the product spec.
 
-The agent guide and review policy reference `docs/STANDARDS.md` for project standards.
+The agent guide and review policy reference `docs/STANDARD.md` for project standards.
 
 ### Setup and daily use
 
@@ -27,7 +27,11 @@ With Node.js 24 on your PATH, `npm run dev` also starts the installed app offlin
 
 ### Verification
 
-TypeScript checking and `npm test` passed on Windows. The full run passed nine pytest tests, seven Vitest tests, and eight Playwright tests in Chrome. The automated test database is separate from the user's CRM data.
+Run `npm run check` to verify formatting, lint rules, the complexity limit of 15, frontend and backend types, secrets, and tests. Run `npm run check:quick` for the same checks without Playwright. Run `npm run format` to apply Prettier and Ruff formatting.
+
+Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.19 or later on PATH for both check commands. Gitleaks scans Git history, staged changes, and working-tree files that Git tracks or would include. The Git-ignored local `.env` stays out of the scan, and staged or tracked copies are scanned.
+
+Both check commands enforce at least 80% unit coverage in each stack. Vitest checks statements, branches, functions, and lines independently. Pytest checks combined statement and branch coverage. Playwright requires Google Chrome.
 
 The review fixes validate browser write origins, reject stale deal edits, and allow retrying a failed refresh after a successful save. The regression tests cover those cases and verify that the deal constraints test reaches the API.
 
