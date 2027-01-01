@@ -12,7 +12,14 @@ const children = new Set();
 const windows = process.platform === "win32";
 const venv = resolve(root, ".venv", windows ? "Scripts" : "bin");
 const python = resolve(venv, windows ? "python.exe" : "python");
-const prettierPaths = ["frontend", "eslint.config.mjs", "scripts/run.mjs"];
+const prettierPaths = [
+  "frontend",
+  ".codex/hooks.json",
+  ".codex/hooks",
+  "eslint.config.mjs",
+  "lefthook.yml",
+  "scripts/run.mjs",
+];
 let testDirectory;
 let interrupted = false;
 
@@ -117,9 +124,8 @@ function prettier(mode) {
   ]);
 }
 
-async function runChecks(quick) {
-  return runSteps([
-    ["Frontend formatting (Prettier)", () => prettier("--check")],
+function lintAndTypeChecks() {
+  return [
     [
       "Frontend lint (ESLint)",
       () =>
@@ -128,10 +134,6 @@ async function runChecks(quick) {
           "--max-warnings",
           "0",
         ]),
-    ],
-    [
-      "Backend formatting (Ruff)",
-      () => pythonTool("ruff", ["format", "--check", "backend"]),
     ],
     ["Backend lint (Ruff)", () => pythonTool("ruff", ["check", "backend"])],
     [
@@ -143,14 +145,27 @@ async function runChecks(quick) {
         ]),
     ],
     ["Backend types (ty)", () => pythonTool("ty", ["check", "backend"])],
+  ];
+}
+
+const stagedSecrets = [
+  "Secrets in the Git index (Gitleaks)",
+  () => scanSecrets(["git", "--staged", "."]),
+];
+
+async function runChecks(quick) {
+  return runSteps([
+    ["Frontend formatting (Prettier)", () => prettier("--check")],
+    [
+      "Backend formatting (Ruff)",
+      () => pythonTool("ruff", ["format", "--check", "backend"]),
+    ],
+    ...lintAndTypeChecks(),
     [
       "Secrets in Git history (Gitleaks)",
       () => scanSecrets(["git", "--log-opts=--all HEAD", "."]),
     ],
-    [
-      "Secrets in the Git index (Gitleaks)",
-      () => scanSecrets(["git", "--staged", "."]),
-    ],
+    stagedSecrets,
     ["Secrets in the working tree (Gitleaks)", scanWorktree],
     [
       "Tests",
@@ -226,6 +241,13 @@ try {
   const quick = process.argv.includes("--quick");
   if (command === "check") {
     process.exitCode = await runChecks(quick);
+  } else if (command === "pre-commit") {
+    process.exitCode = await runSteps([...lintAndTypeChecks(), stagedSecrets]);
+  } else if (command === "format:python") {
+    const files = process.argv.slice(3);
+    if (files.length) {
+      process.exitCode = await pythonTool("ruff", ["format", "--", ...files]);
+    }
   } else if (command === "format") {
     process.exitCode = await runSteps([
       ["Frontend formatting (Prettier)", () => prettier("--write")],

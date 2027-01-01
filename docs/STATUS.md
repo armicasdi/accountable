@@ -33,6 +33,14 @@ Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.19 or late
 
 Both check commands enforce at least 80% unit coverage in each stack. Vitest checks statements, branches, functions, and lines independently. Pytest checks combined statement and branch coverage. Playwright requires Google Chrome.
 
+### Git and Codex hooks
+
+The npm install sets up Lefthook. Run `npx --no-install lefthook install` from the repo root to install it in an existing checkout. Before each commit, Lefthook formats and restages supported staged files, checks lint and types, and scans the Git index with Gitleaks. Tests are skipped.
+
+Review and trust the project hooks in Codex under **Settings → Hooks**, or with `/hooks` in the CLI. At the end of a turn the Stop hook runs `npm run check:quick`. On failure it gives Codex the diagnostics and one continuation to fix them. The next Stop allows the turn to finish.
+
+The PreToolUse hook blocks patches targeting `.env` and direct references to it in matched shell and filesystem tool calls. Keep the project's Codex permission profile enabled for filesystem enforcement. Tool hooks see the submitted arguments, so dynamically computed paths and tool paths outside hook coverage rely on the sandbox.
+
 The review fixes validate browser write origins, reject stale deal edits, and allow retrying a failed refresh after a successful save. The regression tests cover those cases and verify that the deal constraints test reaches the API.
 
 Playwright compared the live dashboard and pipeline with Follow-up desk at 1536 × 900. The dashboard charts now align with the reference, and the activity feed scrolls within its panel. Deal lists scroll within the pipeline lanes so their add actions stay visible. A Playwright drag check verified targeting an earlier position in a scrolled lane with the save intercepted. The [dashboard](screenshots/dashboard.png) and [pipeline](screenshots/pipeline.png) captures had no browser console errors.
