@@ -33,6 +33,8 @@ Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.19 or late
 
 Both check commands enforce at least 80% unit coverage in each stack. Vitest checks statements, branches, functions, and lines independently. Pytest checks combined statement and branch coverage. Playwright requires Google Chrome.
 
+GitHub Actions runs the `check` job on every branch push. It scans Git history with Gitleaks before setting up Node.js and uv, then runs `npm run check` with the runner's Google Chrome. If the check fails and Playwright produced an HTML report, the job uploads it as an artifact.
+
 ### Git and Codex hooks
 
 The npm install sets up Lefthook. Run `npx --no-install lefthook install` from the repo root to install it in an existing checkout. Before each commit, Lefthook formats and restages supported staged files, checks lint and types, and scans the Git index with Gitleaks. Tests are skipped.
