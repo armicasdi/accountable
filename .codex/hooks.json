@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(apply_patch|Bash|mcp__node_repl__js|mcp__filesystem__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const root=require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(); import(require('node:url').pathToFileURL(root+'/.codex/hooks/accountable.mjs'))\"",
+            "statusMessage": "Protecting local environment files",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const root=require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(); import(require('node:url').pathToFileURL(root+'/.codex/hooks/accountable.mjs'))\"",
+            "statusMessage": "Running Accountable quick checks",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

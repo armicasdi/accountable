@@ -3,8 +3,19 @@ from datetime import date, datetime
 from pathlib import Path
 
 from sqlalchemy import (
-    CheckConstraint, Column, Date, DateTime, ForeignKey, Integer, MetaData, String,
-    Table, URL, create_engine, event, select,
+    URL,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    create_engine,
+    event,
+    select,
 )
 
 STAGES = ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost")
@@ -15,13 +26,15 @@ ACTIVITY_TYPES = ("Note", "Call", "Email")
 metadata = MetaData()
 
 profiles = Table(
-    "profiles", metadata,
+    "profiles",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     CheckConstraint("id = 1", name="single_profile"),
 )
 organizations = Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("profile_id", ForeignKey("profiles.id"), nullable=False, default=1),
     Column("name", String, nullable=False),
@@ -30,21 +43,37 @@ organizations = Table(
     Column("notes", String, nullable=False, default=""),
 )
 contacts = Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
     Column("name", String, nullable=False),
     Column("email", String, nullable=False, default=""),
     Column("phone", String, nullable=False, default=""),
     Column("job_title", String, nullable=False, default=""),
     Column("status", String, nullable=False),
-    CheckConstraint("status IN ('Lead', 'Qualified', 'Customer')", name="contact_status"),
+    CheckConstraint(
+        "status IN ('Lead', 'Qualified', 'Customer')", name="contact_status"
+    ),
 )
 deals = Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True),
-    Column("main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column(
+        "main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True
+    ),
     Column("name", String, nullable=False),
     Column("stage", String, nullable=False, index=True),
     Column("value_cents", Integer, nullable=False),
@@ -52,11 +81,17 @@ deals = Table(
     Column("expected_close", Date, nullable=False),
     Column("actual_close", Date),
     Column("position", Integer, nullable=False),
-    CheckConstraint("value_cents >= 0 AND probability BETWEEN 0 AND 100", name="deal_amounts"),
-    CheckConstraint("stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')", name="deal_stage"),
+    CheckConstraint(
+        "value_cents >= 0 AND probability BETWEEN 0 AND 100", name="deal_amounts"
+    ),
+    CheckConstraint(
+        "stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')",
+        name="deal_stage",
+    ),
 )
 activities = Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), index=True),
     Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),
@@ -65,13 +100,21 @@ activities = Table(
     Column("occurred_at", DateTime, nullable=False),
     Column("follow_up", Date),
     Column("done", Integer, nullable=False, default=0),
-    CheckConstraint("(contact_id IS NULL) != (deal_id IS NULL)", name="one_activity_owner"),
+    CheckConstraint(
+        "(contact_id IS NULL) != (deal_id IS NULL)", name="one_activity_owner"
+    ),
     CheckConstraint("type IN ('Note', 'Call', 'Email')", name="activity_type"),
 )
 stage_changes = Table(
-    "stage_changes", metadata,
+    "stage_changes",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column(
+        "deal_id",
+        ForeignKey("deals.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
     Column("previous_stage", String, nullable=False),
     Column("stage", String, nullable=False),
     Column("occurred_at", DateTime, nullable=False),
@@ -87,7 +130,9 @@ def local_today():
 
 
 def database_path():
-    return Path(os.getenv("ACCOUNTABLE_DB", ".accountable-data/accountable.sqlite3")).resolve()
+    return Path(
+        os.getenv("ACCOUNTABLE_DB", ".accountable-data/accountable.sqlite3")
+    ).resolve()
 
 
 def make_engine(path):

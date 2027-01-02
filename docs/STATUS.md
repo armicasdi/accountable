@@ -8,7 +8,13 @@ Follow the [course's Codex guide](../course/coding_agents/codex.md) for CLI sign
 
 ## Accountable MVP
 
-The MVP implementation includes the five CRM sections, local profile, SQLite persistence, sample data, and the automated test suites. The dashboard and pipeline follow the [Follow-up desk mockup](mockups/follow-up-desk.html). See the [intent](intent.md), [specification](spec.md), and [implementation plan](plan.md).
+The MVP implementation includes the five CRM sections, local profile, SQLite persistence, sample data, and the automated test suites. The dashboard and pipeline follow the [Follow-up desk mockup](mockups/follow-up-desk.html).
+
+The [product specification](spec.md) describes the current app. The original [MVP intent](changes/mvp/intent.md) and [implementation plan](changes/mvp/plan.md) are in the MVP change folder. Future changes use a folder named for their branch, and reviews flag behavior missing from the product spec.
+
+The agent guide and review policy reference `docs/STANDARD.md` for project standards.
+
+The agent guide calls for the [harness improvement procedure](IMPROVE.md) at Deploy, after review fixes and before the merge.
 
 ### Setup and daily use
 
@@ -23,7 +29,21 @@ With Node.js 24 on your PATH, `npm run dev` also starts the installed app offlin
 
 ### Verification
 
-TypeScript checking and `npm test` passed on Windows. The full run passed nine pytest tests, seven Vitest tests, and eight Playwright tests in Chrome. The automated test database is separate from the user's CRM data.
+Run `npm run check` to verify formatting, lint rules, the complexity limit of 15, frontend and backend types, secrets, and tests. Run `npm run check:quick` for the same checks without Playwright. Run `npm run format` to apply Prettier and Ruff formatting.
+
+Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.19 or later on PATH for both check commands. Gitleaks scans Git history, staged changes, and working-tree files that Git tracks or would include. The Git-ignored local `.env` stays out of the scan, and staged or tracked copies are scanned.
+
+Both check commands enforce at least 80% unit coverage in each stack. Vitest checks statements, branches, functions, and lines independently. Pytest checks combined statement and branch coverage. Playwright requires Google Chrome.
+
+GitHub Actions runs the `check` job on every branch push. It scans Git history with Gitleaks before setting up Node.js and uv, then runs `npm run check` with the runner's Google Chrome. If the check fails and Playwright produced an HTML report, the job uploads it as an artifact.
+
+### Git and Codex hooks
+
+The npm install sets up Lefthook. Run `npx --no-install lefthook install` from the repo root to install it in an existing checkout. Before each commit, Lefthook formats and restages supported staged files, checks lint and types, and scans the Git index with Gitleaks. Tests are skipped.
+
+Review and trust the project hooks in Codex under **Settings → Hooks**, or with `/hooks` in the CLI. At the end of a turn the Stop hook runs `npm run check:quick`. On failure it gives Codex the diagnostics and one continuation to fix them. The next Stop allows the turn to finish.
+
+The PreToolUse hook blocks patches targeting `.env` and direct references to it in matched shell and filesystem tool calls. Keep the project's Codex permission profile enabled for filesystem enforcement. Tool hooks see the submitted arguments, so dynamically computed paths and tool paths outside hook coverage rely on the sandbox.
 
 The review fixes validate browser write origins, reject stale deal edits, and allow retrying a failed refresh after a successful save. The regression tests cover those cases and verify that the deal constraints test reaches the API.
 

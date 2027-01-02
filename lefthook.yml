@@ -1,0 +1,21 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: prettier
+      glob:
+        - frontend/**
+        - .codex/hooks.json
+        - .codex/hooks/*.mjs
+        - eslint.config.mjs
+        - lefthook.yml
+        - scripts/run.mjs
+      run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown -- {staged_files}
+      stage_fixed: true
+    - name: ruff-format
+      glob:
+        - backend/*.py
+        - backend/**/*.py
+      run: node scripts/run.mjs format:python {staged_files}
+      stage_fixed: true
+    - name: lint-types-and-secrets
+      run: node scripts/run.mjs pre-commit

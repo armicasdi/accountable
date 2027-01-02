@@ -2,12 +2,28 @@
   "name": "accountable",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24 <25" },
-  "workspaces": ["frontend"],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
     "dev": "node scripts/run.mjs dev",
     "seed": "node scripts/run.mjs seed",
-    "test": "node scripts/run.mjs test"
+    "test": "node scripts/run.mjs test",
+    "check": "node scripts/run.mjs check",
+    "check:quick": "node scripts/run.mjs check --quick",
+    "format": "node scripts/run.mjs format"
   },
-  "devDependencies": { "@playwright/test": "^1.58.2" }
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "^1.58.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
+    "typescript-eslint": "8.79.0"
+  }
 }

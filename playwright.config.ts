@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "./e2e",
   workers: 1,
   timeout: 45_000,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { channel: "chrome", baseURL: `http://127.0.0.1:${webPort}`, viewport: { width: 1440, height: 900 }, trace: "retain-on-failure" },
   webServer: {
     command: "node scripts/run.mjs e2e",
