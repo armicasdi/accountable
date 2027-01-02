@@ -50,3 +50,7 @@ The review fixes validate browser write origins, reject stale deal edits, and al
 Playwright compared the live dashboard and pipeline with Follow-up desk at 1536 × 900. The dashboard charts now align with the reference, and the activity feed scrolls within its panel. Deal lists scroll within the pipeline lanes so their add actions stay visible. A Playwright drag check verified targeting an earlier position in a scrolled lane with the save intercepted. The [dashboard](screenshots/dashboard.png) and [pipeline](screenshots/pipeline.png) captures had no browser console errors.
 
 Clean-machine setup and offline startup in Chrome on macOS, Linux, and Windows and the observed first-session workflow for a non-technical user are pending.
+
+## Dark mode
+
+The [dark mode intent](changes/dark-mode/intent.md) records the agreed toggle placement, browser persistence, and text contrast requirements.
