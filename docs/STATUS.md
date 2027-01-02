@@ -14,6 +14,8 @@ The [product specification](spec.md) describes the current app. The original [MV
 
 The agent guide and review policy reference `docs/STANDARD.md` for project standards.
 
+The agent guide calls for the [harness improvement procedure](IMPROVE.md) at Deploy, after review fixes and before the merge.
+
 ### Setup and daily use
 
 Run the setup command from the repo root with internet access. It installs any missing runtimes, installs project dependencies, and starts Accountable. Open [Accountable in Chrome](http://127.0.0.1:5173).
