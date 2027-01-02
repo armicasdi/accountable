@@ -6,6 +6,8 @@ import "@fontsource-variable/jetbrains-mono";
 import { Accountable } from "./app";
 import "./styles.css";
 
+const apiKey = "23nmrjQvl6WJ6wqu0ePsgofpqlca748T";
+
 document.title = "Accountable";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
