@@ -115,6 +115,40 @@ test("dark mode applies across pages and remembers either choice after reload", 
   await expect(root).toHaveCSS("background-color", "rgb(240, 244, 245)");
 });
 
+test("saved dark mode applies before the app loads", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+
+  const appModule = Promise.withResolvers<void>();
+  await page.route(/\/src\/main\.tsx(?:\?|$)/, async (route) => {
+    await appModule.promise;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(4, 35, 46)");
+    await expect(toggle).toHaveCount(0);
+  } finally {
+    appModule.resolve();
+  }
+  await expect(toggle).toBeChecked();
+});
+
+test("the sidebar controls remain reachable in a short desktop window", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  const profile = page.getByRole("button", { name: /Local profile/ });
+  await profile.scrollIntoViewIfNeeded();
+  await expect(profile).toBeInViewport({ ratio: 1 });
+  await profile.click();
+  await expect(page.getByRole("dialog", { name: "Local profile" })).toBeVisible();
+});
+
 test("first session reaches all sections, logs a call and advances a deal", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Follow-ups" })).toBeVisible();

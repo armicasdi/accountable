@@ -10,7 +10,7 @@ Accountable is a sales CRM for one person on their own computer. It opens in a d
 
 ## Appearance
 
-Light mode is the default. A toggle in the left sidebar near the profile editor switches between light and dark mode on every page, including record detail pages. The app saves the choice in the current browser and restores it after reloads and browser restarts. The device's appearance setting has no effect on the app's mode.
+Light mode is the default. A toggle in the left sidebar near the profile editor switches between light and dark mode on every page, including record detail pages. The app saves the choice in the current browser and restores it after reloads and browser restarts. If browser storage is blocked, the app opens in light mode and the toggle still works until the page is reloaded or closed. The device's appearance setting has no effect on the app's mode.
 
 The toggle is the only visual change to the existing light design. Dark mode uses a deep blue page background (`#04232E`), black panels and cards, and Sea Mist (`#CDD8DB`) as the main text color. Charts, dialogs, and messages follow the selected mode. Dark mode text meets WCAG 2.2 AA contrast requirements, including chart labels and messages. Both modes use a shared set of color tokens.
 
