@@ -53,4 +53,4 @@ Clean-machine setup and offline startup in Chrome on macOS, Linux, and Windows a
 
 ## Dark mode
 
-The [dark mode intent](changes/dark-mode/intent.md) records the agreed requirements. The [product specification](spec.md#appearance) describes how dark mode will work once the change is merged.
+The [dark mode intent](changes/dark-mode/intent.md) records the agreed requirements, and the [implementation plan](changes/dark-mode/plan.md) lists the phases and verification. The [product specification](spec.md#appearance) describes how dark mode will work once the change is merged.
