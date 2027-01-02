@@ -79,6 +79,42 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => { expect(consoleErrors.get(page)).toEqual([]); });
 
+test("dark mode applies across pages and remembers either choice after reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  const root = page.locator("html");
+  await expect(page.getByRole("heading", { name: "Won revenue" })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(240, 244, 245)");
+
+  await toggle.press("Space");
+  await expect(toggle).toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(4, 35, 46)");
+  await expect(page.locator(".revenue")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await nav(page, "Pipeline");
+  await expect(toggle).toBeChecked();
+  const newLane = lane(page, "New");
+  await expect(newLane.getByRole("heading")).toHaveCSS("color", "rgb(205, 216, 219)");
+
+  const deal = newLane.getByRole("link").first();
+  const dealName = await deal.innerText();
+  await deal.click();
+  const detail = page.getByRole("heading", { name: dealName, exact: true });
+  await expect(detail).toBeVisible();
+  await page.reload();
+  await expect(detail).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(4, 35, 46)");
+
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await page.reload();
+  await expect(detail).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(240, 244, 245)");
+});
+
 test("first session reaches all sections, logs a call and advances a deal", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Follow-ups" })).toBeVisible();

@@ -20,7 +20,6 @@ import {
 import { GripVertical, MoreHorizontal, Plus } from "lucide-react";
 import { api, message } from "./api";
 import {
-  colors,
   money,
   movePreview,
   stages,
@@ -163,7 +162,7 @@ export function Pipeline({ workspace, refresh }: Props) {
               aria-label="Pipeline board"
             >
               <div className="board">
-                {stages.map((stage, index) => {
+                {stages.map((stage) => {
                   const totals = board.stages[stage];
                   const deals = board.deals.filter(
                     (deal) => deal.stage === stage,
@@ -173,7 +172,11 @@ export function Pipeline({ workspace, refresh }: Props) {
                       className="lane"
                       key={stage}
                       aria-label={stage}
-                      style={{ "--stage": colors[index] } as CSSProperties}
+                      style={
+                        {
+                          "--stage": `var(--stage-${stage.toLowerCase()})`,
+                        } as CSSProperties
+                      }
                     >
                       <header className="lane-header">
                         <h2>

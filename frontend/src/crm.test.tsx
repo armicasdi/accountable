@@ -115,6 +115,38 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  delete document.documentElement.dataset.theme;
+  window.localStorage.clear();
+});
+
+it("switches the whole app between dark and light while the workspace loads", () => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise<Response>(() => {})),
+  );
+  render(
+    <MemoryRouter>
+      <Accountable />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("status").textContent).toContain(
+    "Loading Accountable",
+  );
+  fireEvent.click(
+    screen.getByRole("switch", { name: "Dark mode", checked: false }),
+  );
+  expect(
+    screen.getByRole("switch", { name: "Dark mode", checked: true }),
+  ).toBeTruthy();
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  fireEvent.click(
+    screen.getByRole("switch", { name: "Dark mode", checked: true }),
+  );
+  expect(
+    screen.getByRole("switch", { name: "Dark mode", checked: false }),
+  ).toBeTruthy();
+  expect(document.documentElement.dataset.theme).toBe("light");
 });
 
 it("searches visible identifiers and combines contact status with search", () => {

@@ -53,4 +53,8 @@ Clean-machine setup and offline startup in Chrome on macOS, Linux, and Windows a
 
 ## Dark mode
 
-The [dark mode intent](changes/dark-mode/intent.md) records the agreed requirements, and the [implementation plan](changes/dark-mode/plan.md) lists the phases and verification. The [product specification](spec.md#appearance) describes how dark mode will work once the change is merged.
+The [dark mode intent](changes/dark-mode/intent.md), [implementation plan](changes/dark-mode/plan.md), and [product specification](spec.md#appearance) describe the sidebar toggle and the saved browser preference. Chrome verification covered reloads, a browser restart with the same profile, all five sections, record details, chart labels and a tooltip, and a dialog with an error message. The sampled dark mode text exceeded 4.5:1 contrast.
+
+The 1536 × 900 light captures matched the baseline outside the toggle. Screenshots are available for the Dashboard in [light](changes/dark-mode/dashboard-light.png) and [dark](changes/dark-mode/dashboard-dark.png), and for the Pipeline in [light](changes/dark-mode/pipeline-light.png) and [dark](changes/dark-mode/pipeline-dark.png).
+
+All 9 backend unit tests, 19 frontend unit tests, and 9 Playwright tests passed. `npm run check` still exits with code 1 because Gitleaks reports a potential API key in Git history at commit `b1d20a45`. The index and working-tree secret scans passed.
