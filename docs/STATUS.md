@@ -53,4 +53,4 @@ Clean-machine setup and offline startup in Chrome on macOS, Linux, and Windows a
 
 ## Dark mode
 
-The [dark mode intent](changes/dark-mode/intent.md) records the agreed toggle placement, browser persistence, and text contrast requirements.
+The [dark mode intent](changes/dark-mode/intent.md) records the agreed requirements. The [product specification](spec.md#appearance) describes how dark mode will work once the change is merged.
