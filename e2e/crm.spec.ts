@@ -303,6 +303,7 @@ test("pipeline supports exact drag order, empty lanes, creation, and lateness", 
   }
   await page.goto("/pipeline");
   await expect(lane(page, "New").getByText("Late").first()).toBeVisible();
+  await expect(lane(page, "New").getByRole("button", { name: "Add deal to New" })).toBeInViewport({ ratio: 1 });
   await drag(page, three.name, lane(page, "New").locator(`[data-drop="${one.id}"]`));
   await expect(lane(page, "New").getByRole("link", { name: /Board pilot/ })).toHaveText([three.name, one.name, two.name]);
   await drag(page, two.name, lane(page, "New").locator(`[data-drop="${one.id}"]`));

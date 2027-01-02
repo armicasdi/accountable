@@ -57,6 +57,6 @@ The [dark mode intent](changes/dark-mode/intent.md), [implementation plan](chang
 
 The 1536 × 900 light captures matched the baseline outside the toggle. Screenshots are available for the Dashboard in [light](changes/dark-mode/dashboard-light.png) and [dark](changes/dark-mode/dashboard-dark.png), and for the Pipeline in [light](changes/dark-mode/pipeline-light.png) and [dark](changes/dark-mode/pipeline-dark.png).
 
-Review fixes keep the sidebar controls reachable in short desktop windows and apply the saved theme before the first paint. Playwright covers both cases.
+Review fixes keep the sidebar controls reachable in short desktop windows and apply the saved theme before the first paint. Playwright covers both cases. The Deploy harness pass also added a check that the Pipeline's Add deal action stays fully visible when a lane's cards overflow.
 
 `npm run check` passed, including 9 backend unit tests, 19 frontend unit tests, and 11 Playwright tests. The history, index, and working-tree secret scans passed. The `.gitleaksignore` entry covers the single intentional fake-key finding in commit `b1d20a45` on the `make-it-fail` branch.
