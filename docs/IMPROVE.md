@@ -1,8 +1,8 @@
 # Improve the harness
 
-Run this branch harness at Deploy, after the review fixes and before the merge. This branch is already pushed and CI run in the PR . Its the pr #2
+Run this pass at Deploy, after the review fixes and before the merge.
 
-1. Look at what went wrong on this change: the review's findings, what the person corrected and what the checks caught.
-2. For a mistake that has happened twice, add the correction to AGENTS.md or docs/REVIEW.md, or suggest a change to docs/STANDARDS.md for the person to make. If a tool can catch it, add it to the checks instead.
-3. Remove anything out of date.
-4. Improve this file, so that the next round makes a better change. Keep this as the last step.
+1. Review the findings, the person's corrections, and the check results. Identify which problems the checks missed.
+2. For each mistake that has happened twice, find the earlier occurrence and compare the test coverage for both cases. If a tool can catch the mistake, extend an existing check where possible. Otherwise, add the correction to [AGENTS.md](../AGENTS.md) or [REVIEW.md](REVIEW.md), or suggest a change to [STANDARD.md](STANDARD.md) for the person to make.
+3. Remove obsolete guidance and references from the harness.
+4. As the last edit, update this file with what would make the next pass more effective. Run `npm run check` to verify the result.

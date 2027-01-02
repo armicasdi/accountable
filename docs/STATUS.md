@@ -50,3 +50,13 @@ The review fixes validate browser write origins, reject stale deal edits, and al
 Playwright compared the live dashboard and pipeline with Follow-up desk at 1536 × 900. The dashboard charts now align with the reference, and the activity feed scrolls within its panel. Deal lists scroll within the pipeline lanes so their add actions stay visible. A Playwright drag check verified targeting an earlier position in a scrolled lane with the save intercepted. The [dashboard](screenshots/dashboard.png) and [pipeline](screenshots/pipeline.png) captures had no browser console errors.
 
 Clean-machine setup and offline startup in Chrome on macOS, Linux, and Windows and the observed first-session workflow for a non-technical user are pending.
+
+## Dark mode
+
+The [dark mode intent](changes/dark-mode/intent.md), [implementation plan](changes/dark-mode/plan.md), and [product specification](spec.md#appearance) describe the sidebar toggle and the saved browser preference. Chrome verification covered reloads, a browser restart with the same profile, all five sections, record details, chart labels and a tooltip, and a dialog with an error message. The sampled dark mode text exceeded 4.5:1 contrast.
+
+The 1536 × 900 light captures matched the baseline outside the toggle. Screenshots are available for the Dashboard in [light](changes/dark-mode/dashboard-light.png) and [dark](changes/dark-mode/dashboard-dark.png), and for the Pipeline in [light](changes/dark-mode/pipeline-light.png) and [dark](changes/dark-mode/pipeline-dark.png).
+
+Review fixes keep the sidebar controls reachable in short desktop windows and apply the saved theme before the first paint. Playwright covers both cases. The Deploy harness pass also added a check that the Pipeline's Add deal action stays fully visible when a lane's cards overflow.
+
+`npm run check` passed, including 9 backend unit tests, 19 frontend unit tests, and 11 Playwright tests. The history, index, and working-tree secret scans passed. The `.gitleaksignore` entry covers the single intentional fake-key finding in commit `b1d20a45` on the `make-it-fail` branch.

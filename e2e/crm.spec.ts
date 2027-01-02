@@ -79,6 +79,76 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => { expect(consoleErrors.get(page)).toEqual([]); });
 
+test("dark mode applies across pages and remembers either choice after reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  const root = page.locator("html");
+  await expect(page.getByRole("heading", { name: "Won revenue" })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(240, 244, 245)");
+
+  await toggle.press("Space");
+  await expect(toggle).toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(4, 35, 46)");
+  await expect(page.locator(".revenue")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await nav(page, "Pipeline");
+  await expect(toggle).toBeChecked();
+  const newLane = lane(page, "New");
+  await expect(newLane.getByRole("heading")).toHaveCSS("color", "rgb(205, 216, 219)");
+
+  const deal = newLane.getByRole("link").first();
+  const dealName = await deal.innerText();
+  await deal.click();
+  const detail = page.getByRole("heading", { name: dealName, exact: true });
+  await expect(detail).toBeVisible();
+  await page.reload();
+  await expect(detail).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(4, 35, 46)");
+
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await page.reload();
+  await expect(detail).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(root).toHaveCSS("background-color", "rgb(240, 244, 245)");
+});
+
+test("saved dark mode applies before the app loads", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+
+  const appModule = Promise.withResolvers<void>();
+  await page.route(/\/src\/main\.tsx(?:\?|$)/, async (route) => {
+    await appModule.promise;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(4, 35, 46)");
+    await expect(toggle).toHaveCount(0);
+  } finally {
+    appModule.resolve();
+  }
+  await expect(toggle).toBeChecked();
+});
+
+test("the sidebar controls remain reachable in a short desktop window", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  const profile = page.getByRole("button", { name: /Local profile/ });
+  await profile.scrollIntoViewIfNeeded();
+  await expect(profile).toBeInViewport({ ratio: 1 });
+  await profile.click();
+  await expect(page.getByRole("dialog", { name: "Local profile" })).toBeVisible();
+});
+
 test("first session reaches all sections, logs a call and advances a deal", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Follow-ups" })).toBeVisible();
@@ -233,6 +303,7 @@ test("pipeline supports exact drag order, empty lanes, creation, and lateness", 
   }
   await page.goto("/pipeline");
   await expect(lane(page, "New").getByText("Late").first()).toBeVisible();
+  await expect(lane(page, "New").getByRole("button", { name: "Add deal to New" })).toBeInViewport({ ratio: 1 });
   await drag(page, three.name, lane(page, "New").locator(`[data-drop="${one.id}"]`));
   await expect(lane(page, "New").getByRole("link", { name: /Board pilot/ })).toHaveText([three.name, one.name, two.name]);
   await drag(page, two.name, lane(page, "New").locator(`[data-drop="${one.id}"]`));

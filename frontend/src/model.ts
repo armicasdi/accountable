@@ -7,14 +7,6 @@ export const stages = [
   "Lost",
 ] as const;
 export const statuses = ["Lead", "Qualified", "Customer"] as const;
-export const colors = [
-  "#06d6a0",
-  "#ffc145",
-  "#f78c6b",
-  "#118ab2",
-  "#ef476f",
-  "#78929c",
-];
 export const probabilities = {
   New: 10,
   Qualified: 25,

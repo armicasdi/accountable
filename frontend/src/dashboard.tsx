@@ -15,7 +15,6 @@ import {
 } from "recharts";
 import { api, message } from "./api";
 import {
-  colors,
   fullDate,
   money,
   monthLabel,
@@ -196,7 +195,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
               <h2>Open funnel</h2>
               <small>Deal value</small>
             </div>
-            {stages.slice(0, 4).map((stage, index) => {
+            {stages.slice(0, 4).map((stage) => {
               const value = data.funnel[stage] ?? 0;
               const maximum = Math.max(
                 1,
@@ -209,7 +208,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
                     <i
                       style={{
                         width: `${(value / maximum) * 100}%`,
-                        background: colors[index],
+                        background: `var(--stage-${stage.toLowerCase()})`,
                       }}
                     />
                   </span>
@@ -280,8 +279,12 @@ function MonthlyChart({
   }));
   const start = months[0]?.month;
   const end = months.at(-1)?.month;
-  const ticks = { fontSize: 10, fill: "#45636c" };
-  const grid = <CartesianGrid vertical={false} stroke="#e2eaec" />;
+  const ticks = { fontSize: 10, fill: "var(--chart-label)" };
+  const grid = <CartesianGrid vertical={false} stroke="var(--chart-grid)" />;
+  const tooltipStyle = {
+    backgroundColor: "var(--surface)",
+    borderColor: "var(--chart-tooltip-edge)",
+  };
   const x = (
     <XAxis
       dataKey="label"
@@ -324,13 +327,17 @@ function MonthlyChart({
                   value >= 100000 ? `US$${value / 100000}k` : money(value)
                 }
               />
-              <Tooltip formatter={(value) => [money(Number(value)), title]} />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                cursor={{ stroke: "var(--chart-cursor)" }}
+                formatter={(value) => [money(Number(value)), title]}
+              />
               <Area
                 dataKey="value_cents"
-                stroke="#00876a"
+                stroke="var(--chart-revenue-line)"
                 strokeWidth={2.5}
-                fill="#e0f9f0"
-                dot={{ r: 3, fill: "#00876a" }}
+                fill="var(--chart-revenue-area)"
+                dot={{ r: 3, fill: "var(--chart-revenue-line)" }}
                 isAnimationActive={false}
               />
             </AreaChart>
@@ -347,10 +354,14 @@ function MonthlyChart({
                 tickCount={4}
                 domain={[0, (max: number) => Math.max(3, max)]}
               />
-              <Tooltip formatter={(value) => [Number(value), title]} />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                cursor={{ fill: "var(--chart-cursor)" }}
+                formatter={(value) => [Number(value), title]}
+              />
               <Bar
                 dataKey="count"
-                fill="#ffc145"
+                fill="var(--chart-won-bar)"
                 maxBarSize={28}
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
@@ -358,7 +369,11 @@ function MonthlyChart({
                 {chartData.map(({ month }) => (
                   <Cell
                     key={month}
-                    fill={month === end ? "#e5a528" : "#ffc145"}
+                    fill={
+                      month === end
+                        ? "var(--chart-won-latest)"
+                        : "var(--chart-won-bar)"
+                    }
                   />
                 ))}
               </Bar>

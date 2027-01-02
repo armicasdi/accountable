@@ -13,6 +13,7 @@ import {
   ContactRound,
   Gauge,
   Kanban,
+  Moon,
   Tag,
 } from "lucide-react";
 import { api, message } from "./api";
@@ -21,6 +22,7 @@ import { Pipeline } from "./pipeline";
 import { RecordDetail, RecordList } from "./records";
 import { ErrorBanner, Field, Form, Modal } from "./ui";
 import { type Kind, type Workspace } from "./model";
+import { applyTheme, saveTheme, type Theme } from "./theme";
 
 const kinds: Kind[] = ["organizations", "contacts", "deals"];
 const navigation = [
@@ -31,11 +33,23 @@ const navigation = [
   { route: "/pipeline", label: "Pipeline", Icon: Kanban },
 ];
 
-export function Accountable() {
+export function Accountable({
+  initialTheme = "light",
+}: {
+  initialTheme?: Theme;
+}) {
   const [workspace, setWorkspace] = useState<Workspace>();
   const [error, setError] = useState("");
   const [profile, setProfile] = useState(false);
+  const [theme, setTheme] = useState(initialTheme);
   const { pathname } = useLocation();
+
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+    applyTheme(next);
+    setTheme(next);
+    saveTheme(next);
+  }
 
   const load = useCallback((afterSave = false, signal?: AbortSignal) => {
     return api<Workspace>("workspace", "GET", undefined, signal).then(
@@ -79,22 +93,35 @@ export function Accountable() {
             </NavLink>
           ))}
         </nav>
-        {name && (
-          <button className="profile" onClick={() => setProfile(true)}>
-            <span className="avatar" aria-hidden="true">
-              {name
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")
-                .toUpperCase()}
-            </span>
-            <span>
-              <strong>{name}</strong>
-              <small>Local profile</small>
-            </span>
+        <div className="rail-footer">
+          <button
+            type="button"
+            className="theme-toggle"
+            role="switch"
+            aria-checked={theme === "dark"}
+            onClick={toggleTheme}
+          >
+            <Moon size={16} aria-hidden="true" />
+            Dark mode
+            <span className="theme-track" aria-hidden="true" />
           </button>
-        )}
+          {name && (
+            <button className="profile" onClick={() => setProfile(true)}>
+              <span className="avatar" aria-hidden="true">
+                {name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase()}
+              </span>
+              <span>
+                <strong>{name}</strong>
+                <small>Local profile</small>
+              </span>
+            </button>
+          )}
+        </div>
       </aside>
       <main>
         {error && (

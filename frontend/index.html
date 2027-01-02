@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme-storage-key="accountable-theme">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Set the theme before the stylesheet can paint the page.
+      {
+        const { dataset } = document.documentElement;
+        try {
+          dataset.theme =
+            localStorage.getItem(dataset.themeStorageKey) === "dark"
+              ? "dark"
+              : "light";
+        } catch {
+          dataset.theme = "light";
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <div id="root"></div>
