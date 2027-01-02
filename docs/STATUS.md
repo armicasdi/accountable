@@ -57,4 +57,4 @@ The [dark mode intent](changes/dark-mode/intent.md), [implementation plan](chang
 
 The 1536 × 900 light captures matched the baseline outside the toggle. Screenshots are available for the Dashboard in [light](changes/dark-mode/dashboard-light.png) and [dark](changes/dark-mode/dashboard-dark.png), and for the Pipeline in [light](changes/dark-mode/pipeline-light.png) and [dark](changes/dark-mode/pipeline-dark.png).
 
-All 9 backend unit tests, 19 frontend unit tests, and 9 Playwright tests passed. `npm run check` still exits with code 1 because Gitleaks reports a potential API key in Git history at commit `b1d20a45`. The index and working-tree secret scans passed.
+`npm run check` passed, including 9 backend unit tests, 19 frontend unit tests, and 9 Playwright tests. The history, index, and working-tree secret scans passed. The `.gitleaksignore` entry covers the single intentional fake-key finding in commit `b1d20a45` on the `make-it-fail` branch.
